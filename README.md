@@ -49,8 +49,8 @@ pytest -q
 ```
 
 ## Demo credentials (seed)
-- admin@tradenexus.local / Admin@12345
-- analyst@tradenexus.local / Analyst@12345
+- admin@tradenexus.example.com / Admin@12345
+- analyst@tradenexus.example.com / Analyst@12345
 
 ## Design notes
 - Normalized schema: countries, hs_codes, trade_records, ingestion_jobs, users, audit_logs; uniqueness constraint prevents duplicate trade rows per batch.
