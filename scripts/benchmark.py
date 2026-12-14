@@ -19,7 +19,7 @@ def run(n=100):
     Base.metadata.create_all(bind=engine)
     seed_run()
     c = TestClient(app)
-    token = c.post('/api/v1/auth/login', json={'email':'admin@tradenexus.local','password':'Admin@12345'}).json()['access_token']
+    token = c.post('/api/v1/auth/login', json={'email':'admin@tradenexus.example.com','password':'Admin@12345'}).json()['access_token']
     h = {'Authorization': f'Bearer {token}'}
 
     def timeit(fn, count):

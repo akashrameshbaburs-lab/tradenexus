@@ -52,8 +52,8 @@ def run():
         if db.query(User).count() > 0:
             print('seed: already populated'); return
         db.add_all([
-            User(email='admin@tradenexus.local', full_name='Admin User', password_hash=hash_password('Admin@12345'), role='ADMIN'),
-            User(email='analyst@tradenexus.local', full_name='Analyst User', password_hash=hash_password('Analyst@12345'), role='ANALYST'),
+            User(email='admin@tradenexus.example.com', full_name='Admin User', password_hash=hash_password('Admin@12345'), role='ADMIN'),
+            User(email='analyst@tradenexus.example.com', full_name='Analyst User', password_hash=hash_password('Analyst@12345'), role='ANALYST'),
         ])
         countries = [Country(code=c, name=n, region=r) for c,n,r in COUNTRIES]
         db.add_all(countries)
@@ -63,7 +63,8 @@ def run():
         cmap = {c.code:c for c in countries}
         hmap = {h.code:h for h in hscodes}
         batch_id = 'batch_seed_synthetic_v1'
-        db.add(IngestionJob(batch_id=batch_id, source_name='Synthetic Comtrade-schema sample', source_url='local://scripts/seed.py', schema_name='comtrade_like_v1', notes='Deterministically generated sample modeled on UN Comtrade schema. NOT real UN data.', status='SUCCESS', rows_read=0, rows_inserted=0, rows_rejected=0, started_at=datetime.utcnow(), finished_at=datetime.utcnow()))
+        job = IngestionJob(batch_id=batch_id, source_name='Synthetic Comtrade-schema sample', source_url='local://scripts/seed.py', schema_name='comtrade_like_v1', notes='Deterministically generated sample modeled on UN Comtrade schema. NOT real UN data.', status='SUCCESS', rows_read=0, rows_inserted=0, rows_rejected=0, started_at=datetime.utcnow(), finished_at=datetime.utcnow())
+        db.add(job); db.flush()
         rows = []
         reporters = ['IND','USA','CHN','DEU','JPN','GBR']
         partners = [c for c,_n,_r in COUNTRIES]
@@ -100,7 +101,6 @@ def run():
             if k in seen: continue
             seen.add(k); uniq.append(r)
         db.add_all(uniq)
-        job = db.query(IngestionJob).filter_by(batch_id=batch_id).one()
         job.rows_read = len(uniq); job.rows_inserted=len(uniq)
         db.commit()
         print(f'seed: ok rows={len(uniq)} countries={len(countries)} hs_codes={len(hscodes)}')
